@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 検索エンジンにインデックスさせない（URLを知っている人だけが見られる運用のため） -->
+<meta name="robots" content="noindex, nofollow">
+<title>STEP | 北大第一外科 専攻医勉強会 — Surgical Training &amp; Education Program</title>
+<meta name="description" content="体系的な学びを通じて自律的に成長し続ける外科医を育てる、北海道大学第一外科の専攻医勉強会 STEP。月1回・完全オンライン・全24回。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   配色: 北大グリーンを起点にした緑〜ティールのグラデーション
+   （--g1〜--g3 を書き換えるだけで全体の色が変わります）
+   ============================================================ */
+:root{
+  --bg:        #131514;   /* ベース背景（わずかに緑がかった黒） */
+  --bg-alt:    #191c1b;   /* 交互セクション背景 */
+  --card:      #1e2220;   /* カード背景 */
+  --line:      #2c322f;   /* 罫線 */
+  --ink:       #ffffff;   /* 主文字色 */
+  --muted:     #b3bcb8;   /* 補助文字色 */
+  --dim:       #79817d;   /* さらに弱い文字色 */
+  --g1:        #52e09c;   /* グラデ開始（若葉グリーン） */
+  --g2:        #00c389;   /* グラデ中間（エメラルド） */
+  --g3:        #00a3ad;   /* グラデ終端（ティール） */
+  --accent-soft:#7fe9c4;  /* バッジ等の淡いアクセント文字 */
+  --grad:      linear-gradient(115deg, var(--g1) 0%, var(--g2) 48%, var(--g3) 100%);
+  --en:        'Archivo Black','Arial Black','Helvetica Neue',sans-serif;
+  --jp:        'Noto Sans JP','Hiragino Kaku Gothic ProN','Hiragino Sans',Meiryo,sans-serif;
+  --max:       1140px;
+  --radius:    18px;
+}
+
+/* ============ RESET / BASE ============ */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--jp);
+  font-size:15px;
+  line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+:focus-visible{ outline:2px solid var(--g2); outline-offset:3px; border-radius:4px; }
+
+.container{ max-width:var(--max); margin:0 auto; padding:0 28px; }
+
+/* セクション共通：小ラベル + 巨大英字タイトル */
+.sec{ padding:120px 0; position:relative; scroll-margin-top:72px; }
+.sec-label{
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; font-weight:700; letter-spacing:.12em;
+  color:var(--muted); margin-bottom:14px;
+}
+.sec-label::before{
+  content:""; width:10px; height:10px; border-radius:2px;
+  background:var(--grad); flex:none;
+}
+.sec-title{
+  font-family:var(--en);
+  font-size:clamp(52px, 9vw, 108px);
+  line-height:.95; letter-spacing:.01em;
+  margin-bottom:64px;
+}
+
+/* ピル型グラデーションボタン */
+.btn{
+  display:inline-flex; align-items:center; gap:14px;
+  background:var(--grad);
+  color:#06251c; font-weight:900; font-size:15px;
+  padding:16px 18px 16px 34px;
+  border-radius:999px; border:none; cursor:pointer;
+  letter-spacing:.04em; white-space:nowrap;
+  transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
+  box-shadow:0 8px 28px rgba(0,195,137,.30);
+}
+.btn .arr{
+  width:34px; height:34px; border-radius:50%;
+  background:rgba(0,0,0,.22);
+  color:#fff;
+  display:grid; place-items:center;
+  font-family:var(--en); font-size:14px;
+  transition:transform .25s ease;
+}
+.btn:hover{ transform:translateY(-2px); box-shadow:0 12px 34px rgba(0,195,137,.45); filter:brightness(1.05); }
+.btn:hover .arr{ transform:translateX(3px); }
+
+/* スクロール出現アニメーション */
+.reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
+.reveal.is-visible{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .reveal{ opacity:1; transform:none; transition:none; }
+}
+
+/* 炎エフェクト用キャンバス（全画面・クリックを邪魔しない） */
+#flameCanvas{
+  position:fixed; inset:0; z-index:200;
+  pointer-events:none;
+}
+
+/* ============ HEADER ============ */
+.site-header{
+  position:fixed; inset:0 0 auto 0; z-index:100;
+  transition:background .3s ease, box-shadow .3s ease;
+}
+.site-header.scrolled{
+  background:rgba(15,17,16,.88);
+  backdrop-filter:blur(10px);
+  box-shadow:0 1px 0 var(--line);
+}
+.header-inner{
+  max-width:var(--max); margin:0 auto; padding:16px 28px;
+  display:flex; align-items:center; gap:28px;
+}
+.logo{ display:flex; align-items:center; gap:12px; }
+.logo-mark{
+  width:34px; height:34px; border-radius:8px;
+  background:var(--grad);
+  display:grid; place-items:center;
+  font-family:var(--en); font-size:15px; color:#06251c;
+}
+.logo-text{ line-height:1.2; }
+.logo-text b{
+  font-family:var(--en); font-size:19px; letter-spacing:.06em; display:block;
+}
+.logo-text span{
+  font-size:9px; letter-spacing:.16em; color:var(--muted); display:block;
+}
+.gnav{ margin-left:auto; display:flex; align-items:center; gap:26px; }
+.gnav a{
+  font-family:var(--en); font-size:11.5px; letter-spacing:.14em;
+  color:#dfe5e2; position:relative; padding:6px 0;
+}
+.gnav a::after{
+  content:""; position:absolute; left:0; bottom:0;
+  width:100%; height:2px; background:var(--grad);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .25s ease;
+}
+.gnav a:hover::after{ transform:scaleX(1); }
+.header-btn{ padding:11px 14px 11px 24px; font-size:13px; box-shadow:none; }
+.header-btn .arr{ width:26px; height:26px; font-size:12px; }
+
+/* ============ HERO ============ */
+.hero{
+  position:relative; min-height:96vh;
+  display:flex; align-items:center;
+  padding:140px 0 90px;
+  overflow:hidden;
+}
+.hero::before{ /* 左上のグリーングロー */
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(900px 620px at 12% 6%, rgba(0,210,150,.24), transparent 62%),
+    radial-gradient(700px 520px at 88% 92%, rgba(0,150,170,.12), transparent 60%);
+  pointer-events:none;
+}
+.hero::after{ /* 斜めの暗いバンド */
+  content:""; position:absolute; top:-20%; right:-28%;
+  width:75%; height:160%;
+  background:linear-gradient(115deg, transparent 0%, rgba(0,0,0,.5) 30%);
+  transform:skewX(-14deg);
+  pointer-events:none;
+}
+.hero-inner{ position:relative; z-index:2; width:100%; }
+.hero-eyebrow{
+  font-family:var(--en); font-size:12px; letter-spacing:.3em;
+  color:var(--muted); margin-bottom:26px;
+  display:flex; align-items:center; gap:14px;
+}
+.hero-eyebrow::after{ content:""; height:1px; width:72px; background:var(--grad); }
+.hero-title{
+  font-weight:900;
+  font-size:clamp(46px, 9vw, 110px);
+  line-height:1.16; letter-spacing:.02em;
+}
+/* タイトル各行を「階段状」にずらす = STEPの署名的モチーフ */
+.hero-title > span{ display:block; white-space:nowrap; }
+.hero-title > span span{ display:inline; }
+.hero-title > span:nth-child(2){ margin-left:.7em; }
+.hero-title > span:nth-child(3){ margin-left:1.4em; }
+.hero-title .hl{
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero-sub{
+  margin-top:34px; max-width:580px;
+  color:var(--muted); font-size:15px;
+}
+.hero-meta{
+  margin-top:44px; display:flex; flex-wrap:wrap; gap:12px;
+}
+.hero-meta li{
+  font-size:12.5px; font-weight:700; letter-spacing:.06em;
+  border:1px solid var(--line); border-radius:999px;
+  padding:8px 18px; color:#e3e9e6; background:rgba(255,255,255,.03);
+}
+/* 階段の装飾SVG（描画アニメーション付き） */
+.hero-stairs{
+  position:absolute; right:4%; bottom:14%; z-index:1;
+  width:min(30vw, 380px); opacity:.55;
+  pointer-events:none;
+}
+.hero-stairs path{
+  stroke-dasharray:1000; stroke-dashoffset:1000;
+  animation:draw 1.8s ease forwards .4s;
+}
+@keyframes draw{ to{ stroke-dashoffset:0; } }
+@media (prefers-reduced-motion: reduce){
+  .hero-stairs path{ animation:none; stroke-dashoffset:0; }
+}
+.hero-side{
+  position:absolute; right:30px; bottom:40px; z-index:1;
+  writing-mode:vertical-rl;
+  font-family:var(--en); font-size:10.5px; letter-spacing:.3em;
+  color:var(--dim);
+}
+.scroll-cue{
+  position:absolute; left:32px; bottom:0; z-index:1;
+  font-family:var(--en); font-size:10px; letter-spacing:.3em; color:var(--dim);
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+}
+.scroll-cue::after{
+  content:""; width:1px; height:74px;
+  background:linear-gradient(to bottom, var(--g2), transparent);
+  animation:cue 2.2s ease-in-out infinite;
+}
+@keyframes cue{ 0%,100%{ transform:scaleY(.4); transform-origin:top; } 50%{ transform:scaleY(1); } }
+@media (prefers-reduced-motion: reduce){ .scroll-cue::after{ animation:none; } }
+
+/* ============ ABOUT ============ */
+.about{ background:var(--bg-alt); }
+.about-grid{
+  display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+  gap:60px; align-items:start;
+}
+.about-copy p{ color:#dde3e0; margin-bottom:1.6em; max-width:34em; }
+.about-copy p strong{ color:#fff; }
+.about-close{
+  margin-top:56px;
+  font-weight:900; font-size:clamp(30px, 4.6vw, 52px); line-height:1.45;
+}
+.about-close .hl{
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.about-visuals{ display:grid; gap:26px; }
+.stat-panel{
+  border:1px solid var(--line); border-radius:var(--radius);
+  background:
+    linear-gradient(155deg, rgba(0,210,150,.10), rgba(0,150,170,.05) 60%),
+    var(--card);
+  padding:34px 32px;
+  position:relative; overflow:hidden;
+}
+.stat-panel::after{
+  content:attr(data-ghost);
+  position:absolute; right:-6px; bottom:-30px;
+  font-family:var(--en); font-size:120px; line-height:1;
+  color:rgba(255,255,255,.045); pointer-events:none;
+}
+.stat-num{
+  font-family:var(--en); font-size:64px; line-height:1;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.stat-label{ margin-top:10px; font-weight:700; letter-spacing:.04em; }
+.stat-note{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+.stat-panel:nth-child(2){ transform:translateX(34px); }
+
+/* ============ MISSION ============ */
+.mvv-grid{
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:26px;
+}
+.mvv-card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--radius); overflow:hidden;
+  display:flex; flex-direction:column;
+  transition:transform .3s ease, border-color .3s ease;
+}
+.mvv-card:hover{ transform:translateY(-4px); border-color:#3e4642; }
+.mvv-head{
+  height:120px; position:relative;
+  background:
+    radial-gradient(420px 200px at 20% 0%, rgba(0,205,150,.28), transparent 70%),
+    #161918;
+  display:flex; align-items:flex-end; padding:0 26px 14px;
+}
+.mvv-head span{
+  font-family:var(--en); font-size:34px; letter-spacing:.04em;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.mvv-body{ padding:26px; flex:1; }
+.mvv-body h3{ font-size:17px; font-weight:900; margin-bottom:12px; letter-spacing:.04em; }
+.mvv-body p, .mvv-body li{ font-size:13.5px; color:var(--muted); }
+.mvv-body ol{ list-style:none; counter-reset:v; display:grid; gap:12px; }
+.mvv-body ol li{
+  counter-increment:v; display:flex; gap:12px; align-items:baseline;
+}
+.mvv-body ol li::before{
+  content:counter(v, decimal-leading-zero);
+  font-family:var(--en); font-size:13px; flex:none;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* ============ REASON ============ */
+.reason{ background:var(--bg-alt); }
+.reason-item{
+  display:grid; grid-template-columns:minmax(0,6fr) minmax(0,5fr);
+  gap:64px; align-items:center;
+  padding:72px 0;
+}
+.reason-item + .reason-item{ border-top:1px solid var(--line); }
+.reason-item:nth-child(even) .reason-text{ order:2; }
+.reason-num{
+  font-family:var(--en); font-size:clamp(72px, 9vw, 120px); line-height:1;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:6px;
+}
+.reason-text h3{
+  font-size:clamp(22px, 2.6vw, 30px); font-weight:900; line-height:1.5;
+  margin-bottom:20px;
+}
+.reason-text h3 .hl{
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.reason-text p{ color:var(--muted); font-size:14px; max-width:32em; }
+
+/* REASON 01 visual: 24回ブロックマップ */
+.viz{
+  border:1px solid var(--line); border-radius:var(--radius);
+  background:var(--card); padding:30px;
+}
+.viz-caption{
+  font-family:var(--en); font-size:10.5px; letter-spacing:.22em;
+  color:var(--dim); margin-bottom:20px;
+}
+.blockmap{ display:grid; gap:12px; }
+.blockmap-row{ display:flex; align-items:center; gap:12px; }
+.blockmap-letter{
+  font-family:var(--en); font-size:13px; width:20px; flex:none;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.blockmap-name{ font-size:11.5px; color:var(--muted); width:96px; flex:none; }
+.blockmap-cells{ display:flex; gap:6px; flex-wrap:wrap; }
+.cell{
+  width:22px; height:22px; border-radius:5px;
+  background:linear-gradient(135deg, rgba(82,224,156,.9), rgba(0,163,173,.9));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.blockmap-row:nth-child(even) .cell{ filter:saturate(.55) brightness(.8); }
+
+/* REASON 02 visual: ケース討議モックカード */
+.case-card{ display:grid; gap:14px; }
+.case-eyebrow{
+  display:inline-flex; justify-self:start; width:fit-content;
+  font-family:var(--en); font-size:10px; letter-spacing:.2em;
+  background:var(--grad); color:#06251c;
+  padding:5px 12px; border-radius:4px;
+}
+.case-line{ font-size:13.5px; color:#e1e7e4; font-weight:700; line-height:1.7; }
+.case-q{ font-size:12.5px; color:var(--muted); }
+.choices{ display:flex; flex-wrap:wrap; gap:8px; }
+.choices span{
+  font-size:11.5px; color:#dce2df;
+  border:1px solid var(--line); border-radius:999px;
+  padding:6px 14px; background:#181b1a;
+}
+.choices span b{
+  font-family:var(--en); margin-right:6px;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* REASON 03 visual: 役割×フィードバックループ */
+.role-ladder{ display:grid; gap:10px; }
+.role-row{
+  display:flex; align-items:center; gap:14px;
+  border:1px solid var(--line); border-radius:12px;
+  padding:12px 16px; background:#181b1a;
+}
+.role-grade{
+  font-family:var(--en); font-size:12px; flex:none; width:64px;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.role-name{ font-size:13px; font-weight:700; }
+.role-desc{ margin-left:auto; font-size:11px; color:var(--dim); }
+.loop-note{
+  margin-top:16px; display:flex; flex-wrap:wrap; gap:8px;
+}
+.loop-note span{
+  font-size:11px; color:var(--muted);
+  border:1px dashed #3a423e; border-radius:999px; padding:5px 13px;
+}
+
+/* ============ PROGRAM ============ */
+.program-meta{ display:flex; flex-wrap:wrap; gap:12px; margin-bottom:54px; }
+.program-meta li{
+  font-size:13px; font-weight:700; letter-spacing:.04em;
+  border:1px solid var(--line); border-radius:999px;
+  padding:9px 20px; background:var(--card);
+}
+.program-meta li b{
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-right:6px; font-family:var(--en); font-size:12px;
+}
+.timeline{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:26px;
+}
+.tl-card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--radius); padding:30px 28px;
+  position:relative; overflow:hidden;
+}
+.tl-card::before{
+  content:""; position:absolute; inset:0 0 auto 0; height:4px;
+  background:var(--grad);
+}
+.tl-time{
+  font-family:var(--en); font-size:24px;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.tl-min{ font-family:var(--en); font-size:11px; color:var(--dim); letter-spacing:.18em; margin-top:2px; }
+.tl-card h3{ font-size:17px; font-weight:900; margin:16px 0 6px; }
+.tl-role{
+  display:inline-block; font-size:11.5px; font-weight:700;
+  color:var(--accent-soft); background:rgba(0,195,137,.10);
+  border:1px solid rgba(0,195,137,.35);
+  border-radius:999px; padding:3px 12px; margin-bottom:12px;
+}
+.tl-card p{ font-size:13px; color:var(--muted); }
+.program-flow{
+  margin-top:30px; display:grid; grid-template-columns:1fr 1fr; gap:26px;
+}
+.flow-strip{
+  border:1px solid var(--line); border-radius:var(--radius);
+  background:var(--bg-alt); padding:24px 28px;
+  display:flex; gap:18px; align-items:flex-start;
+}
+.flow-strip .tag{
+  flex:none; font-family:var(--en); font-size:10px; letter-spacing:.18em;
+  background:var(--grad); color:#06251c; padding:5px 12px; border-radius:4px;
+  margin-top:3px;
+}
+.flow-strip p{ font-size:13px; color:var(--muted); }
+.flow-strip p b{ color:#fff; }
+
+/* ============ CURRICULUM ============ */
+.curriculum{ background:var(--bg-alt); }
+.cur-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+}
+.cur-card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--radius); padding:26px;
+  display:flex; gap:20px; align-items:flex-start;
+  transition:transform .3s ease, border-color .3s ease;
+}
+.cur-card:hover{ transform:translateY(-4px); border-color:#465049; }
+.cur-letter{
+  font-family:var(--en); font-size:42px; line-height:1; flex:none;
+  background:var(--grad);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.cur-body h3{ font-size:15.5px; font-weight:900; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.cur-count{
+  font-size:10.5px; font-weight:700; color:var(--accent-soft);
+  border:1px solid rgba(0,195,137,.4); border-radius:999px; padding:2px 10px;
+}
+.cur-body p{ font-size:12px; color:var(--muted); margin-top:8px; line-height:1.8; }
+.cur-note{
+  background:transparent; border:1px dashed #3a423e;
+  align-items:center;
+}
+.cur-note p{ margin:0; font-size:12.5px; }
+.cur-note p b{ color:#fff; }
+
+/* ============ SCHEDULE ============ */
+.sch-list{ border-top:1px solid var(--line); }
+.sch-row{
+  display:grid;
+  grid-template-columns:160px 130px 1fr auto;
+  gap:22px; align-items:center;
+  padding:20px 8px; border-bottom:1px solid var(--line);
+  transition:background .25s ease;
+}
+.sch-row:hover{ background:rgba(255,255,255,.025); }
+.sch-date{
+  font-family:var(--en); font-size:16px; letter-spacing:.04em;
+}
+.sch-date small{ font-size:10px; color:var(--dim); margin-left:6px; }
+.sch-no{ font-size:12px; color:var(--muted); font-weight:700; }
+.sch-name{ font-size:14px; font-weight:700; }
+.sch-note{ font-size:11px; color:var(--dim); display:block; font-weight:400; }
+.badge{
+  font-family:var(--en); font-size:10px; letter-spacing:.14em;
+  border-radius:999px; padding:5px 14px;
+}
+.badge-next{
+  color:#06251c; background:var(--grad);
+  box-shadow:0 4px 16px rgba(0,195,137,.45);
+}
+.sch-row.is-next{
+  background:linear-gradient(90deg, rgba(0,205,150,.08), transparent 70%);
+  border-left:3px solid var(--g2); padding-left:12px;
+}
+.sch-foot{ margin-top:22px; font-size:12px; color:var(--dim); }
+
+/* ============ CTA ============ */
+.cta{
+  background:linear-gradient(115deg, #00a87b 0%, #008d8a 50%, #006a85 100%);
+  padding:110px 0;
+  position:relative; overflow:hidden;
+}
+.cta::before{
+  content:"STEP"; position:absolute; right:-30px; top:-46px;
+  font-family:var(--en); font-size:260px; line-height:1;
+  color:rgba(255,255,255,.08); pointer-events:none;
+}
+.cta-inner{ position:relative; z-index:1; }
+.cta h2{
+  font-weight:900; font-size:clamp(32px, 5.4vw, 58px); line-height:1.4;
+  margin-bottom:26px;
+}
+.cta p{ font-size:15px; font-weight:500; color:rgba(255,255,255,.95); max-width:36em; }
+.cta-next{
+  margin:36px 0 34px;
+  display:inline-flex; align-items:center; gap:22px;
+  background:rgba(0,0,0,.32); border-radius:14px; padding:18px 28px;
+  backdrop-filter:blur(4px);
+}
+.cta-next .lab{
+  font-family:var(--en); font-size:10px; letter-spacing:.22em;
+  color:rgba(255,255,255,.85);
+}
+.cta-next .date{ font-family:var(--en); font-size:26px; }
+.cta-next .theme{ font-size:13px; font-weight:700; color:rgba(255,255,255,.92); }
+.btn-invert{
+  background:#121514; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.btn-invert .arr{ background:var(--grad); color:#06251c; }
+.btn-invert:hover{ box-shadow:0 14px 36px rgba(0,0,0,.45); }
+.cta-small{ margin-top:20px; font-size:12px; color:rgba(255,255,255,.85); }
+
+/* ============ FOOTER ============ */
+.site-footer{
+  border-top:1px solid var(--line);
+  padding:60px 0 40px;
+  background:#0f1110;
+}
+.footer-inner{
+  display:flex; flex-wrap:wrap; gap:30px; align-items:center;
+}
+.footer-nav{ margin-left:auto; display:flex; flex-wrap:wrap; gap:22px; }
+.footer-nav a{
+  font-family:var(--en); font-size:10.5px; letter-spacing:.16em; color:var(--muted);
+}
+.footer-nav a:hover{ color:#fff; }
+.copyright{
+  width:100%; margin-top:34px; font-size:11px; color:var(--dim);
+  letter-spacing:.06em;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 960px){
+  .sec{ padding:90px 0; }
+  .about-grid{ grid-template-columns:1fr; gap:44px; }
+  .stat-panel:nth-child(2){ transform:none; }
+  .mvv-grid{ grid-template-columns:1fr; }
+  .reason-item{ grid-template-columns:1fr; gap:34px; padding:56px 0; }
+  .reason-item:nth-child(even) .reason-text{ order:0; }
+  .timeline{ grid-template-columns:1fr; }
+  .program-flow{ grid-template-columns:1fr; }
+  .cur-grid{ grid-template-columns:1fr 1fr; }
+  .hero-stairs{ display:none; }
+}
+@media (max-width: 720px){
+  body{ font-size:14px; }
+  .gnav a:not(.btn){ display:none; }
+  .cur-grid{ grid-template-columns:1fr; }
+  .sch-row{
+    grid-template-columns:1fr auto;
+    grid-template-areas:"date badge" "no badge" "name name";
+    row-gap:6px;
+  }
+  .sch-date{ grid-area:date; }
+  .sch-no{ grid-area:no; }
+  .sch-name{ grid-area:name; }
+  .sch-row .badge{ grid-area:badge; }
+  .hero-side{ display:none; }
+  .cta::before{ font-size:150px; }
+  .cta-next{ flex-direction:column; align-items:flex-start; gap:8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- カーソル追従の炎エフェクト用キャンバス -->
+<canvas id="flameCanvas" aria-hidden="true"></canvas>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="logo" href="#top" aria-label="STEP トップへ">
+      <span class="logo-mark">S</span>
+      <span class="logo-text">
+        <b>STEP</b>
+        <span>SURGICAL TRAINING &amp; EDUCATION PROGRAM</span>
+      </span>
+    </a>
+    <nav class="gnav" aria-label="グローバルナビゲーション">
+      <a href="#about">ABOUT</a>
+      <a href="#mission">MISSION</a>
+      <a href="#reason">REASON</a>
+      <a href="#program">PROGRAM</a>
+      <a href="#curriculum">CURRICULUM</a>
+      <a href="#schedule">SCHEDULE</a>
+      <a class="btn header-btn" href="https://classroom.google.com/c/ODQ4NDM2MzY1NjU5" target="_blank" rel="noopener">参加する<span class="arr">→</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <!-- 階段モチーフ（STEP = 一段ずつ上がる、の署名的グラフィック） -->
+  <svg class="hero-stairs" viewBox="0 0 320 220" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="stairGrad" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#00a3ad" stop-opacity="0"/>
+        <stop offset="1" stop-color="#52e09c"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 220 H64 V165 H128 V110 H192 V55 H256 V0 H320"
+          stroke="url(#stairGrad)" stroke-width="3" pathLength="1000"/>
+  </svg>
+
+  <div class="container hero-inner">
+    <p class="hero-eyebrow">HOKKAIDO UNIV. DEPT. OF SURGERY I — RESIDENT STUDY PROGRAM</p>
+    <h1 class="hero-title">
+      <span>その<span class="hl">一歩</span>が、</span>
+      <span>外科医を</span>
+      <span><span class="hl">つくる。</span></span>
+    </h1>
+    <p class="hero-sub">
+      体系で学び、対話で深め、臨床で活かす。<br>
+      STEPは、北大第一外科の専攻医が学年を越えて学び合う、月1回・完全オンラインの勉強会です。
+    </p>
+    <ul class="hero-meta">
+      <li>全24回 / 約2年で一周</li>
+      <li>月1回・木曜 17:30–18:30</li>
+      <li>完全オンライン（Google Meet）</li>
+      <li>専攻医2〜8年目</li>
+    </ul>
+  </div>
+  <div class="hero-side">EST. 2026 — SAPPORO / ONLINE</div>
+  <div class="scroll-cue">SCROLL</div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="sec about" id="about">
+  <div class="container">
+    <p class="sec-label"># STEPとは</p>
+    <h2 class="sec-title">ABOUT</h2>
+    <div class="about-grid">
+      <div class="about-copy reveal">
+        <p><strong>「経験から学ぶ」だけでは、届かない場所がある。</strong></p>
+        <p>手術も病棟も、日々の臨床は最高の教科書です。けれど、経験できる症例には偏りがあり、断片的な知識は体系にならないまま積み上がっていきます。</p>
+        <p>STEPは、外科専門研修カリキュラムの到達目標・経験目標を全24回で一周する、体系的な学習プログラム。世界標準の成書をベースに、発表し、議論し、振り返る。学び方そのものを共有し、自分に合った学習の習慣を身につける場所です。</p>
+        <p>準備はみんなで、本番は1時間。失敗や間違いを恐れずに発言できる場で、<strong>正解には全員で近づいていきます。</strong></p>
+        <p class="about-close reveal">
+          学び続ける外科医へ。<br>
+          ここから、<span class="hl">最初の一歩</span>を。
+        </p>
+      </div>
+      <div class="about-visuals">
+        <div class="stat-panel reveal" data-ghost="24">
+          <div class="stat-num">24</div>
+          <div class="stat-label">SESSIONS / 2 YEARS</div>
+          <p class="stat-note">外科専門研修カリキュラムを約2年で一周する全24回・7ブロック構成</p>
+        </div>
+        <div class="stat-panel reveal" data-ghost="1h">
+          <div class="stat-num">60<span style="font-size:28px">min</span></div>
+          <div class="stat-label">PER SESSION — 厳守</div>
+          <p class="stat-note">発表20分 + ケース討議30分 + 監督コメント10分。臨床と両立できる設計</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MISSION ================= -->
+<section class="sec mission" id="mission">
+  <div class="container">
+    <p class="sec-label"># 私たちが目指すもの</p>
+    <h2 class="sec-title">MISSION</h2>
+    <div class="mvv-grid">
+      <article class="mvv-card reveal">
+        <div class="mvv-head"><span>MISSION</span></div>
+        <div class="mvv-body">
+          <h3>なぜこの活動を行うのか</h3>
+          <p>体系的な学びを通じて自律的に成長し続ける外科医を育て、エビデンスに基づく標準的な外科診療の実践と、患者アウトカムの最適化に貢献する。</p>
+        </div>
+      </article>
+      <article class="mvv-card reveal">
+        <div class="mvv-head"><span>VISION</span></div>
+        <div class="mvv-body">
+          <h3>目指す姿</h3>
+          <p>内的動機から学び続ける文化を医局に根づかせ、経験を学びに変え、大局観を持って未来の外科医療を切り拓く外科医集団へ。</p>
+        </div>
+      </article>
+      <article class="mvv-card reveal">
+        <div class="mvv-head"><span>VALUES</span></div>
+        <div class="mvv-body">
+          <h3>行動指針</h3>
+          <ol>
+            <li>本質を自分の言葉で語れるまで学ぶ</li>
+            <li>正解は全員で近づいていく</li>
+            <li>与えられた役割を全うする</li>
+          </ol>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REASON ================= -->
+<section class="sec reason" id="reason">
+  <div class="container">
+    <p class="sec-label"># STEPの強み</p>
+    <h2 class="sec-title">REASON</h2>
+
+    <div class="reason-item">
+      <div class="reason-text reveal">
+        <div class="reason-num">01</div>
+        <h3>カリキュラムを漏れなくカバーする<br><span class="hl">体系的な24回構成</span></h3>
+        <p>外科専門研修カリキュラムの到達目標・経験目標をベースに、総論から臓器別・小児外科まで7ブロック・全24回を設計。SabistonやSchwartzなど世界標準の成書を軸に、腫瘍領域は日本の診療ガイドラインで補完し、断片的な知識を体系に変えます。</p>
+      </div>
+      <div class="viz reveal" aria-hidden="true">
+        <p class="viz-caption">24 SESSIONS × 7 BLOCKS</p>
+        <div class="blockmap">
+          <div class="blockmap-row"><span class="blockmap-letter">A</span><span class="blockmap-name">総論</span><span class="blockmap-cells"><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i></span></div>
+          <div class="blockmap-row"><span class="blockmap-letter">B</span><span class="blockmap-name">上部消化管</span><span class="blockmap-cells"><i class="cell"></i><i class="cell"></i><i class="cell"></i></span></div>
+          <div class="blockmap-row"><span class="blockmap-letter">C</span><span class="blockmap-name">下部消化管</span><span class="blockmap-cells"><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i></span></div>
+          <div class="blockmap-row"><span class="blockmap-letter">D</span><span class="blockmap-name">肝胆膵脾</span><span class="blockmap-cells"><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i><i class="cell"></i></span></div>
+          <div class="blockmap-row"><span class="blockmap-letter">E</span><span class="blockmap-name">ヘルニア・腹壁</span><span class="blockmap-cells"><i class="cell"></i><i class="cell"></i></span></div>
+          <div class="blockmap-row"><span class="blockmap-letter">F</span><span class="blockmap-name">乳腺</span><span class="blockmap-cells"><i class="cell"></i></span></div>
+          <div class="blockmap-row"><span class="blockmap-letter">G</span><span class="blockmap-name">小児外科</span><span class="blockmap-cells"><i class="cell"></i><i class="cell"></i></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reason-item">
+      <div class="reason-text reveal">
+        <div class="reason-num">02</div>
+        <h3>知識を臨床判断につなげる<br><span class="hl">Case Discussion</span></h3>
+        <p>毎回のメインは、<em>Clinical Scenarios in Surgery</em> をベースにした30分のケース討議。5–6年目が司会となり、投票と対話を重ねながら「次の一手」を全員で考えます。読んだ知識が、ベッドサイドの判断に変わる瞬間をつくります。</p>
+      </div>
+      <div class="viz reveal" aria-hidden="true">
+        <p class="viz-caption">CASE DISCUSSION — LIVE VOTING</p>
+        <div class="case-card">
+          <span class="case-eyebrow">CASE</span>
+          <p class="case-line">術後6日目、体動時に創部から大量の漿血性排液が出現——</p>
+          <p class="case-q">Q. まず何をしますか？</p>
+          <div class="choices">
+            <span><b>A</b>経過観察</span>
+            <span><b>B</b>抗菌薬変更</span>
+            <span><b>C</b>CTを先行</span>
+            <span><b>D</b>創を開けて筋膜確認</span>
+            <span><b>E</b>即ORへ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reason-item">
+      <div class="reason-text reveal">
+        <div class="reason-num">03</div>
+        <h3>学年を越えてつながる<br><span class="hl">役割とフィードバック</span></h3>
+        <p>2–4年目が発表し、5–6年目が議論を設計し、7–8年目が監督する。全員に役割があるから、全員が当事者になります。毎回のアンケートとPeer Review、半年ごとの振り返り会で、プログラム自体も学び続けます。</p>
+      </div>
+      <div class="viz reveal" aria-hidden="true">
+        <p class="viz-caption">ROLES × FEEDBACK LOOP</p>
+        <div class="role-ladder">
+          <div class="role-row"><span class="role-grade">2–4年目</span><span class="role-name">まとめプレゼン</span><span class="role-desc">テーマの本質を20分で</span></div>
+          <div class="role-row"><span class="role-grade">5–6年目</span><span class="role-name">Case Discussion 司会</span><span class="role-desc">議論を設計する</span></div>
+          <div class="role-row"><span class="role-grade">7–8年目</span><span class="role-name">監督・コメント</span><span class="role-desc">経験で議論を締める</span></div>
+        </div>
+        <div class="loop-note">
+          <span>毎回アンケート（満足度・NPS・負担感）</span>
+          <span>Peer Review</span>
+          <span>半年振り返り会</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= PROGRAM ================= -->
+<section class="sec program" id="program">
+  <div class="container">
+    <p class="sec-label"># セッションの流れ</p>
+    <h2 class="sec-title">PROGRAM</h2>
+
+    <ul class="program-meta reveal">
+      <li><b>WHEN</b>月1回・木曜 17:30–18:30</li>
+      <li><b>WHERE</b>完全オンライン（Google Meet）</li>
+      <li><b>RULE</b>必ず1時間以内に終了</li>
+    </ul>
+
+    <div class="timeline">
+      <article class="tl-card reveal">
+        <div class="tl-time">17:30–17:50</div>
+        <div class="tl-min">20 MIN</div>
+        <h3>まとめプレゼン</h3>
+        <span class="tl-role">専攻医 2–4年目</span>
+        <p>その回のテーマの本質を、自分の言葉で20分にまとめて発表。準備グループで運営と一緒にブラッシュアップしてから本番に臨みます。</p>
+      </article>
+      <article class="tl-card reveal">
+        <div class="tl-time">17:50–18:20</div>
+        <div class="tl-min">30 MIN</div>
+        <h3>Case Discussion</h3>
+        <span class="tl-role">専攻医 5–6年目 が司会</span>
+        <p><em>Clinical Scenarios in Surgery</em> をベースにした症例討議とTake home message。投票と対話で、全員で臨床判断に近づきます。</p>
+      </article>
+      <article class="tl-card reveal">
+        <div class="tl-time">18:20–18:30</div>
+        <div class="tl-min">10 MIN</div>
+        <h3>監督コメント・質疑</h3>
+        <span class="tl-role">専攻医 7–8年目</span>
+        <p>経験に裏打ちされたコメントと質疑応答で議論を締めくくり、明日からの臨床につなげます。</p>
+      </article>
+    </div>
+
+    <div class="program-flow">
+      <div class="flow-strip reveal">
+        <span class="tag">BEFORE</span>
+        <p><b>事前学習は Must / Recommend の二段構え。</b><br>成書の該当ページや必読論文などを、開催1週間前までにプラットフォームへ掲示します。最低限はMustだけでOK。</p>
+      </div>
+      <div class="flow-strip reveal">
+        <span class="tag">AFTER</span>
+        <p><b>欠席しても追いつける。</b><br>録画とスライドPDFを共有。セッション直後のアンケート（約2–3分）で学びと改善点を回収し、次回に反映します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CURRICULUM ================= -->
+<section class="sec curriculum" id="curriculum">
+  <div class="container">
+    <p class="sec-label"># 全24回・7ブロック</p>
+    <h2 class="sec-title">CURRICULUM</h2>
+    <div class="cur-grid">
+      <article class="cur-card reveal">
+        <span class="cur-letter">A</span>
+        <div class="cur-body">
+          <h3>総論<span class="cur-count">全5回</span></h3>
+          <p>麻酔科学／外傷・救急／集中治療（呼吸・循環）／創傷診療</p>
+        </div>
+      </article>
+      <article class="cur-card reveal">
+        <span class="cur-letter">B</span>
+        <div class="cur-body">
+          <h3>上部消化管<span class="cur-count">全3回</span></h3>
+          <p>食道／胃／消化管穿孔</p>
+        </div>
+      </article>
+      <article class="cur-card reveal">
+        <span class="cur-letter">C</span>
+        <div class="cur-body">
+          <h3>下部消化管<span class="cur-count">全5回</span></h3>
+          <p>大腸癌①②／虫垂炎・憩室炎／腸閉塞・肛門／炎症性腸疾患</p>
+        </div>
+      </article>
+      <article class="cur-card reveal">
+        <span class="cur-letter">D</span>
+        <div class="cur-body">
+          <h3>肝胆膵脾<span class="cur-count">全6回</span></h3>
+          <p>肝臓①②／胆道／膵癌・膵腫瘍／膵炎／脾臓・門脈圧亢進症</p>
+        </div>
+      </article>
+      <article class="cur-card reveal">
+        <span class="cur-letter">E</span>
+        <div class="cur-body">
+          <h3>ヘルニア・腹壁<span class="cur-count">全2回</span></h3>
+          <p>鼠径ヘルニア／嵌頓・腹壁瘢痕ヘルニア</p>
+        </div>
+      </article>
+      <article class="cur-card reveal">
+        <span class="cur-letter">F</span>
+        <div class="cur-body">
+          <h3>乳腺<span class="cur-count">全1回</span></h3>
+          <p>乳癌の診断・術式・集学的治療</p>
+        </div>
+      </article>
+      <article class="cur-card reveal">
+        <span class="cur-letter">G</span>
+        <div class="cur-body">
+          <h3>小児外科<span class="cur-count">全2回</span></h3>
+          <p>急性疾患／待機的疾患</p>
+        </div>
+      </article>
+      <article class="cur-card cur-note reveal">
+        <div class="cur-body">
+          <p><b>テーマは「大枠」から発表者が選択。</b>★必修テーマは必ず誰かがカバーし、角度を変えれば重複もOK。自分の興味から学びを始められます。</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCHEDULE ================= -->
+<section class="sec schedule" id="schedule">
+  <div class="container">
+    <p class="sec-label"># スケジュール 2026–2028</p>
+    <h2 class="sec-title">SCHEDULE</h2>
+    <div class="sch-list reveal">
+      <div class="sch-row is-next">
+        <span class="sch-date">2026.07.02<small>THU</small></span>
+        <span class="sch-no">DEMO</span>
+        <span class="sch-name">初回デモンストレーション <span class="sch-note">STEPの進め方を実演で体験</span></span>
+        <span class="badge badge-next">NEXT</span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2026.08.13<small>THU</small></span>
+        <span class="sch-no">第1回</span>
+        <span class="sch-name">虫垂炎 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2026.09.10<small>THU</small></span>
+        <span class="sch-no">第2回</span>
+        <span class="sch-name">憩室炎 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2026.10.08<small>THU</small></span>
+        <span class="sch-no">第3回</span>
+        <span class="sch-name">消化管穿孔 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2026.11.12<small>THU</small></span>
+        <span class="sch-no">第4回</span>
+        <span class="sch-name">腸閉塞 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2026.12.10<small>THU</small></span>
+        <span class="sch-no">第5回</span>
+        <span class="sch-name">胆道 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.01.14<small>THU</small></span>
+        <span class="sch-no">第6回</span>
+        <span class="sch-name">膵炎 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.02.18<small>THU</small></span>
+        <span class="sch-no">第7回</span>
+        <span class="sch-name">ヘルニア <span class="sch-note">コモンディジーズ・急性腹症　※建国記念の日のため第3木曜に変更</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.03.11<small>THU</small></span>
+        <span class="sch-no">第8回</span>
+        <span class="sch-name">肛門疾患 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.04.08<small>THU</small></span>
+        <span class="sch-no">第9回</span>
+        <span class="sch-name">気胸・胸水 <span class="sch-note">コモンディジーズ・急性腹症</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.05.13<small>THU</small></span>
+        <span class="sch-no">第10回</span>
+        <span class="sch-name">食道 <span class="sch-note">臓器別疾患</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.06.10<small>THU</small></span>
+        <span class="sch-no">第11回</span>
+        <span class="sch-name">胃 <span class="sch-note">臓器別疾患</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.07.08<small>THU</small></span>
+        <span class="sch-no">第12回</span>
+        <span class="sch-name">大腸癌 <span class="sch-note">臓器別疾患</span></span>
+        <span></span>
+      </div>
+      <div class="sch-row">
+        <span class="sch-date">2027.08–2028.07</span>
+        <span class="sch-no">第13〜24回</span>
+        <span class="sch-name">炎症性腸疾患／肝癌・肝膿瘍／膵癌・膵嚢胞性疾患／脾臓・門脈圧亢進症／小児外科／希少疾患／外傷・救急／麻酔科学／集中治療①②／創傷診療／抗生剤 <span class="sch-note">全24回・約2年でカリキュラムを一周</span></span>
+        <span></span>
+      </div>
+    </div>
+    <p class="sch-foot">7/2のデモ以降は、原則 毎月第2木曜 17:30–18:30 の開催予定です（第2木曜が祝日の場合は第3木曜に変更）。各回のテーマと担当は役割割当表とあわせて順次お知らせします。</p>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="sec cta" id="join">
+  <div class="container cta-inner">
+    <h2>ミライの外科医療へ、<br>次の一歩を。</h2>
+    <p>難しい資格も、特別な準備もいりません。必要なのは、月に1時間と、少しの好奇心。まずは Google Classroom をのぞいて、7/2のデモセッションに参加してみてください。</p>
+    <div class="cta-next reveal">
+      <span class="lab">DEMO SESSION</span>
+      <span class="date">2026.07.02 THU 17:30–</span>
+      <span class="theme">初回デモンストレーション（オンライン開催）</span>
+    </div>
+    <div>
+      <a class="btn btn-invert" href="https://classroom.google.com/c/ODQ4NDM2MzY1NjU5" target="_blank" rel="noopener">Google Classroom を開く<span class="arr">→</span></a>
+    </div>
+    <p class="cta-small">事前学習資料・各回のスライド・録画は Google Classroom に集約しています。不明点は医局Slack「a_step」チャンネル、または運営メンバーまで。</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="logo" href="#top" aria-label="STEP トップへ">
+      <span class="logo-mark">S</span>
+      <span class="logo-text">
+        <b>STEP</b>
+        <span>SURGICAL TRAINING &amp; EDUCATION PROGRAM</span>
+      </span>
+    </a>
+    <nav class="footer-nav" aria-label="フッターナビゲーション">
+      <a href="#about">ABOUT</a>
+      <a href="#mission">MISSION</a>
+      <a href="#reason">REASON</a>
+      <a href="#program">PROGRAM</a>
+      <a href="#curriculum">CURRICULUM</a>
+      <a href="#schedule">SCHEDULE</a>
+    </nav>
+    <p class="copyright">© 2026 STEP — Surgical Training &amp; Education Program, Department of Surgery I, Hokkaido University</p>
+  </div>
+</footer>
+
+<script>
+/* ===== ヘッダー：スクロールで背景を付与 ===== */
+const header = document.getElementById('siteHeader');
+const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+onScroll();
+window.addEventListener('scroll', onScroll, { passive:true });
+
+/* ===== スクロール出現アニメーション ===== */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('is-visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ============================================================
+   カーソル追従の炎エフェクト（パーティクルシステム）
+   - マウス座標に小さな「火の粒」を生成し、上昇させながら消す
+   - 色は HUE_MIN〜HUE_MAX（HSLの色相）で決まる
+     緑炎: 145〜180 / オレンジ炎にしたい場合: 15〜45 に変更
+   - 動きを減らす設定(prefers-reduced-motion)やタッチ端末では無効化
+   ============================================================ */
+(() => {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer  = matchMedia('(pointer: fine)').matches; // マウス等の精密ポインタのみ
+  if (reduceMotion || !finePointer) return;
+
+  const HUE_MIN = 145, HUE_MAX = 180;  // 炎の色相レンジ（緑〜ティール）
+  const MAX_PARTICLES = 240;           // パーティクル上限（性能保護）
+
+  const cv  = document.getElementById('flameCanvas');
+  const ctx = cv.getContext('2d');
+  let W, H;
+  const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+  resize();
+  addEventListener('resize', resize);
+
+  const parts = [];
+  const mouse = { x:-100, y:-100, px:-100, py:-100, has:false, moved:false };
+
+  addEventListener('mousemove', e => {
+    if (!mouse.has){ mouse.px = e.clientX; mouse.py = e.clientY; mouse.has = true; }
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved = true;
+  });
+
+  // 火の粒を1個生成する
+  function spawn(x, y, small){
+    parts.push({
+      x: x + (Math.random() - .5) * 8,
+      y: y + (Math.random() - .5) * 8,
+      vx: (Math.random() - .5) * .8,           // 横方向の揺らぎ
+      vy: -(1 + Math.random() * 1.6),          // 上昇（炎は上に立ちのぼる）
+      life: 1,                                  // 寿命（1→0で消滅）
+      decay: (small ? .045 : .02) + Math.random() * .02,
+      r: (small ? 4 : 7) + Math.random() * (small ? 5 : 10),
+      hue: HUE_MIN + Math.random() * (HUE_MAX - HUE_MIN)
+    });
+    if (parts.length > MAX_PARTICLES) parts.splice(0, parts.length - MAX_PARTICLES);
+  }
+
+  let frame = 0;
+  (function loop(){
+    requestAnimationFrame(loop);
+    frame++;
+    ctx.clearRect(0, 0, W, H);
+
+    if (mouse.has){
+      if (mouse.moved){
+        // 速く動かしても軌跡が途切れないよう、前回位置との間を補間して生成
+        const dx = mouse.x - mouse.px, dy = mouse.y - mouse.py;
+        const dist  = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.min(10, Math.floor(dist / 9)));
+        for (let s = 0; s < steps; s++){
+          const t = s / steps;
+          spawn(mouse.px + dx * t, mouse.py + dy * t, false);
+        }
+        mouse.px = mouse.x; mouse.py = mouse.y; mouse.moved = false;
+      } else if (frame % 3 === 0){
+        // 静止中もカーソル先で小さな火が灯り続ける（ろうそくのように）
+        spawn(mouse.x, mouse.y + 4, true);
+      }
+    }
+
+    // 加算合成にすると、粒が重なった部分が明るく光って炎らしくなる
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = parts.length - 1; i >= 0; i--){
+      const p = parts[i];
+      p.life -= p.decay;
+      if (p.life <= 0){ parts.splice(i, 1); continue; }
+      p.x += p.vx + (Math.random() - .5) * .6;  // ちらつき
+      p.y += p.vy;
+      p.vy *= .985;                             // 上昇は徐々に減速
+
+      const r = p.r * p.life;                   // 寿命とともに小さく
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0,  `hsla(${p.hue}, 100%, 78%, ${.55 * p.life})`); // 芯は白っぽく
+      g.addColorStop(.5, `hsla(${p.hue + 8}, 90%, 55%, ${.28 * p.life})`);
+      g.addColorStop(1,  `hsla(${p.hue + 15}, 100%, 50%, 0)`);          // 外縁は透明
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  })();
+})();
+</script>
+
+</body>
+</html>
